@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formData.g1_license_url = '';
       }
 
-      await emailjs.send("service_l50m3bm", "template_mdf9b3g", formData);
+      await emailjs.send("service_bellinfo", "template_mdf9b3g", formData);
 
       showToast("Application submitted successfully! We will contact you shortly.");
 
