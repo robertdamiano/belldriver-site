@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Step 1 Validation
   const validateStep1 = () => {
     let isValid = true;
-    const requiredInputIds = ['program_type', 'student_name', 'email', 'license_number', 'phone', 'cell', 'address', 'city', 'postal_code', 'intersection'];
+    const requiredInputIds = ['program_type', 'student_name', 'email', 'license_number', 'license_expiry', 'phone', 'cell', 'address', 'city', 'postal_code', 'intersection', 'intersection_2'];
 
     requiredInputIds.forEach(id => {
       const el = document.getElementById(id);
@@ -168,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('indicator-3').style.display = online ? 'none' : '';
     document.querySelector('#indicator-4 .step-number').textContent = online ? '3' : '4';
     document.getElementById('payment-step-num').textContent = online ? '3' : '4';
+    document.getElementById('online-deposit-note').style.display = online ? '' : 'none';
     if (online) clearCourse();
   };
   document.getElementById('program_type').addEventListener('change', updateProgramSteps);
@@ -261,22 +262,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const cityValue = document.getElementById('city').value.trim().toLowerCase();
     const isYorkRegion = YORK_REGION_CITIES.has(cityValue);
 
+    const val = (id) => document.getElementById(id).value.trim();
+    const street1 = val('intersection');
+    const street2 = val('intersection_2');
+
     const formData = {
-      program_type: document.getElementById('program_type').value,
-      student_name: document.getElementById('student_name').value,
-      high_school: document.getElementById('high_school').value,
-      email: document.getElementById('email').value,
-      license_number: document.getElementById('license_number').value,
-      phone: document.getElementById('phone').value,
-      cell: document.getElementById('cell').value,
-      address: document.getElementById('address').value,
-      apt: document.getElementById('apt').value,
-      city: document.getElementById('city').value,
-      postal_code: document.getElementById('postal_code').value,
-      intersection: document.getElementById('intersection').value,
-      how_heard: document.getElementById('how_heard').value,
+      program_type: val('program_type'),
+      student_name: val('student_name'),
+      high_school: val('high_school'),
+      email: val('email'),
+      license_number: val('license_number'),
+      license_expiry: val('license_expiry').replace(/-/g, '/'),
+      phone: val('phone'),
+      cell: val('cell'),
+      address: val('address'),
+      apt: val('apt'),
+      city: val('city'),
+      postal_code: val('postal_code'),
+      intersection: `${street1} & ${street2}`,
+      how_heard: val('how_heard'),
       selected_course: selectedCourse,
       recipient_email: isYorkRegion ? 'joe.belldriveredu@gmail.com' : 'info@belldriver.ca'
+    };
+
+    const course = COURSES.find(c => c.code === selectedCourse);
+    const firstClass = course && course.sessions.find(s => Array.isArray(s))[0].replace(/-/g, '/');
+    const pdfData = {
+      ...formData,
+      intersection_1: street1,
+      intersection_2: street2,
+      course_label: formData.program_type === 'Online' ? 'Online program'
+        : course ? `${course.code}, ${course.label}, ${course.type}, first class ${firstClass}` : 'Not selected',
+      terms_text: document.getElementById('terms-text').textContent.trim().replace(/\s+/g, ' '),
+      submitted_at: new Date()
     };
 
     submitBtn.disabled = true;
@@ -294,6 +312,18 @@ document.addEventListener('DOMContentLoaded', () => {
         formData.g1_license_url = await snapshot.ref.getDownloadURL();
       } else {
         formData.g1_license_url = '';
+      }
+
+      // A PDF failure shouldn't block the registration email
+      formData.pdf_url = '';
+      try {
+        const pdf = await buildRegistrationPdf(pdfData);
+        const safeName = formData.student_name.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 40);
+        const pdfRef = firebase.storage().ref().child(`registrations/${Date.now()}_${safeName}.pdf`);
+        const pdfSnap = await pdfRef.put(pdf, { contentType: 'application/pdf' });
+        formData.pdf_url = await pdfSnap.ref.getDownloadURL();
+      } catch (pdfErr) {
+        console.error('Registration PDF error:', pdfErr);
       }
 
       await emailjs.send("service_bellinfo", "template_mdf9b3g", formData);

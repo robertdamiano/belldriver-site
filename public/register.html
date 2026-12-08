@@ -102,16 +102,22 @@
               </div>
             </div>
 
+            <div class="form-group">
+              <label for="email" class="form-label">Email<span class="required">*</span></label>
+              <input type="email" id="email" name="email" class="form-control" required>
+              <div class="form-error">Please enter a valid email.</div>
+            </div>
+
             <div class="form-row">
-              <div class="form-group">
-                <label for="email" class="form-label">Email<span class="required">*</span></label>
-                <input type="email" id="email" name="email" class="form-control" required>
-                <div class="form-error">Please enter a valid email.</div>
-              </div>
               <div class="form-group">
                 <label for="license_number" class="form-label">Licence #<span class="required">*</span></label>
                 <input type="text" id="license_number" name="license_number" class="form-control" placeholder="15 characters" required>
                 <div class="form-error">Please enter your 15-character driver's licence number.</div>
+              </div>
+              <div class="form-group">
+                <label for="license_expiry" class="form-label">Licence Expiry Date<span class="required">*</span></label>
+                <input type="date" id="license_expiry" name="license_expiry" class="form-control" required>
+                <div class="form-error">Please enter your licence expiry date.</div>
               </div>
             </div>
 
@@ -128,34 +134,41 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="address" class="form-label">Address<span class="required">*</span></label>
-              <input type="text" id="address" name="address" class="form-control" required>
-              <div class="form-error">Please enter your street address.</div>
-            </div>
-
             <div class="form-row">
+              <div class="form-group">
+                <label for="address" class="form-label">Address<span class="required">*</span></label>
+                <input type="text" id="address" name="address" class="form-control" required>
+                <div class="form-error">Please enter your street address.</div>
+              </div>
               <div class="form-group">
                 <label for="apt" class="form-label">Apt #</label>
                 <input type="text" id="apt" name="apt" class="form-control">
               </div>
+            </div>
+
+            <div class="form-row">
               <div class="form-group">
                 <label for="city" class="form-label">City<span class="required">*</span></label>
                 <input type="text" id="city" name="city" class="form-control" required>
                 <div class="form-error">Please enter your city.</div>
               </div>
-            </div>
-
-            <div class="form-row">
               <div class="form-group">
                 <label for="postal_code" class="form-label">Postal Code<span class="required">*</span></label>
                 <input type="text" id="postal_code" name="postal_code" class="form-control" required>
                 <div class="form-error">Please enter postal code.</div>
               </div>
+            </div>
+
+            <div class="form-row">
               <div class="form-group">
                 <label for="intersection" class="form-label">Main Intersection<span class="required">*</span></label>
-                <input type="text" id="intersection" name="intersection" class="form-control" required>
-                <div class="form-error">Please enter your main intersection.</div>
+                <input type="text" id="intersection" name="intersection" class="form-control" placeholder="Street" required>
+                <div class="form-error">Please enter the street.</div>
+              </div>
+              <div class="form-group">
+                <label for="intersection_2" class="form-label">&amp;<span class="required">*</span></label>
+                <input type="text" id="intersection_2" name="intersection_2" class="form-control" placeholder="Cross street" required>
+                <div class="form-error">Please enter the cross street.</div>
               </div>
             </div>
 
@@ -171,7 +184,7 @@
               </select>
             </div>
 
-            <div class="terms-box">
+            <div class="terms-box" id="terms-text">
               20 HOURS IN-CLASS AND 10 HOURS IN-VEHICLE INSTRUCTIONS MUST BE COMPLETED WITHIN ONE YEAR OF COURSE START DATE, WITH A PASSING MARK OF 70%. IN-CLASS INSTRUCTIONS MUST COMMENCE BEFORE IN-VEHICLE INSTRUCTIONS. DATES AND TIMES OF IN-VEHICLE INSTRUCTIONS ARE TO BE ARRANGED WITH THE ASSIGNED INSTRUCTOR. IN-VEHICLE INSTRUCTIONS MUST BEGIN AND END AT HOME, LESSONS STARTING AND ENDING AWAY FROM HOME MUST BE AUTHORIZED. I CERTIFY THAT THE STATEMENTS IN THIS DOCUMENT ARE ACCURATE AND GIVE CONSENT TO BELL DRIVER EDUCATION INC TO A PHOTO COPY OF THE ONTARIO DRIVERS LICENCE AND THE RELEASE OF ANY INFORMATION CONTAINED HEREIN TO THE MINISTRY OF TRANSPORTATION OF ONTARIO, THE INSURANCE BUREAU OF CANADA AND THE MTO COURSE INSPECTOR.
             </div>
             
@@ -268,6 +281,7 @@
             
             <div style="background:rgba(212, 168, 67, 0.1); border-left:4px solid var(--color-gold); padding:var(--space-md); margin:var(--space-xl) 0;">
               <p style="margin:0; font-weight:500; font-size:var(--font-size-sm); color:var(--color-navy);">Note: Submitting this application will reserve your spot. We will contact you to confirm receipt and finalize scheduling. Forms are processed sequentially.</p>
+              <p id="online-deposit-note" style="margin:var(--space-sm) 0 0; font-weight:500; font-size:var(--font-size-sm); color:var(--color-navy);">Your online course is activated once your $250.00 deposit reaches our office.</p>
             </div>
 
             <div class="step-actions">
@@ -318,6 +332,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
   
   <script src="js/courses.js"></script>
-  <script src="js/form.js?v=4"></script>
+  <script src="js/registration-pdf.js?v=1"></script>
+  <script src="js/form.js?v=5"></script>
 </body>
 </html>
