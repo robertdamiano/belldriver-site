@@ -48,9 +48,9 @@ const buildRegistrationPdf = async (d) => {
       x += w;
     });
   };
-  const box = (label, checked, x, y) => {
-    doc.setFont('helvetica', 'bold').setFontSize(8.5).text(label, x, y);
-    const bx = x + doc.getTextWidth(label) + 6;
+  // Box at a fixed x, label right-aligned before it, so stacked boxes line up
+  const box = (label, checked, bx, y) => {
+    doc.setFont('helvetica', 'bold').setFontSize(8.5).text(label, bx - 6, y, { align: 'right' });
     doc.rect(bx, y - 8, 10, 10);
     if (checked) doc.setFontSize(10).text('X', bx + 2, y);
   };
@@ -60,9 +60,10 @@ const buildRegistrationPdf = async (d) => {
   doc.setFont('helvetica', 'normal').setFontSize(9);
   doc.text('686 WILSON AVENUE TORONTO, ONTARIO. M3K 1E1', L, 64);
   doc.text('TEL: 416-551-1818     email: info@belldriver.ca', L, 76);
-  doc.setFont('helvetica', 'bold').setFontSize(9).text('DATE:', 400, 64);
-  doc.setFont('helvetica', 'normal').setFontSize(10.5)
-    .text(`(D) ${pad(now.getDate())}   (M) ${pad(now.getMonth() + 1)}   (Y) ${now.getFullYear()}`, 432, 64);
+  const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+  doc.setFont('helvetica', 'normal').setFontSize(8).text(date, R, 50, { align: 'right' });
+  const dateW = doc.getTextWidth(date);
+  doc.setFont('helvetica', 'bold').text('DATE:', R - dateW - 4, 50, { align: 'right' });
   doc.setFont('helvetica', 'bold').setFontSize(14).text('REGISTRATION FORM', 306, 104, { align: 'center' });
 
   // Student section
@@ -90,11 +91,20 @@ const buildRegistrationPdf = async (d) => {
   doc.setFont('helvetica', 'italic').setFontSize(8.5);
   const time = now.toLocaleTimeString('en-CA', { hour: 'numeric', minute: '2-digit' });
   doc.text(`Submitted online at belldriver.ca on ${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}, ${time.replace(/\.$/, '')}. Terms accepted by checkbox.`, L, y);
-  y += 22;
+  y += 13;
+
+  if (d.deposit_text) {
+    doc.setFont('helvetica', 'bold').setFontSize(8).text('DEPOSIT AND COURSE CONFIRMATION:', L, y);
+    doc.setFont('helvetica', 'normal');
+    const dep = doc.splitTextToSize(d.deposit_text, W);
+    doc.text(dep, L, y + 10);
+    y += dep.length * 9.5 + 10;
+  }
+  y += 12;
 
   const online = d.program_type === 'Online';
-  field('STUDENT SIGNATURE:', '', L, y, 400); box('IN CLASS:', !online, 470, y); y += 22;
-  field('PARENT SIGNATURE:', '', L, y, 400); box('ONLINE:', online, 470, y); y += 18;
+  field('STUDENT SIGNATURE:', '', L, y, 400); box('IN CLASS:', !online, R - 10, y); y += 22;
+  field('PARENT SIGNATURE:', '', L, y, 400); box('ONLINE:', online, R - 10, y); y += 18;
 
   // Office use (left blank for the office)
   doc.setLineWidth(1).line(L, y, R, y); y += 16;
@@ -109,6 +119,7 @@ const buildRegistrationPdf = async (d) => {
     row(y, [`${i}- cash`, '', 0.8], ['chq#', '', 1.1], ['amount', '', 1.1], ['DATE:', '', 1.6]); y += 18;
   }
   field('COMMENTS:', '', L, y, W); y += 18;
+  field('', '', L, y, W); y += 18;
   field('', '', L, y, W); y += 22;
   row(y, ['ENROLLED:'], ['UPDATED:'], ['CERTIFIED:']);
 

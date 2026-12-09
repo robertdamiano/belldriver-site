@@ -169,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#indicator-4 .step-number').textContent = online ? '3' : '4';
     document.getElementById('payment-step-num').textContent = online ? '3' : '4';
     document.getElementById('online-deposit-note').style.display = online ? '' : 'none';
+    document.getElementById('inclass-deposit-note').style.display = online ? 'none' : '';
     if (online) clearCourse();
   };
   document.getElementById('program_type').addEventListener('change', updateProgramSteps);
@@ -294,6 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
       course_label: formData.program_type === 'Online' ? 'Online program'
         : course ? `${course.code}, ${course.label}, ${course.type}, first class ${firstClass}` : 'Not selected',
       terms_text: document.getElementById('terms-text').textContent.trim().replace(/\s+/g, ' '),
+      deposit_text: document.getElementById(formData.program_type === 'Online' ? 'online-deposit-note' : 'inclass-deposit-note').textContent.trim(),
       submitted_at: new Date()
     };
 
