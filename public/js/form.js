@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
       student_name: val('student_name'),
       high_school: val('high_school'),
       email: val('email'),
-      license_number: val('license_number'),
+      license_number: val('license_number').toUpperCase(),
       license_expiry: val('license_expiry').replace(/-/g, '/'),
       phone: val('phone'),
       cell: val('cell'),

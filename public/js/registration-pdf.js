@@ -54,28 +54,42 @@ const buildRegistrationPdf = async (d) => {
     doc.rect(bx, y - 8, 10, 10);
     if (checked) doc.setFontSize(10).text('X', bx + 2, y);
   };
+  // Labelled date parts ("DATE: DD __ MM __ YYYY __"), right-aligned to xEnd
+  const dateParts = (parts, xEnd, y, labelSize, valueSize) => {
+    const gap = 3, space = 6;
+    doc.setFont('helvetica', 'bold').setFontSize(labelSize);
+    const total = parts.reduce((s, [label, , lw]) => s + doc.getTextWidth(label) + gap + lw + space, 0) - space;
+    let x = xEnd - total;
+    parts.forEach(([label, value, lw]) => {
+      doc.setFont('helvetica', 'bold').setFontSize(labelSize).text(label, x, y);
+      x += doc.getTextWidth(label) + gap;
+      if (lw) doc.setLineWidth(0.5).line(x, y + 2, x + lw, y + 2);
+      if (value) doc.setFont('helvetica', 'normal').setFontSize(valueSize).text(value, x + lw / 2, y, { align: 'center' });
+      x += lw + space;
+    });
+    return total;
+  };
 
   // Header
   doc.setFont('helvetica', 'bold').setFontSize(16).text('BELL DRIVER EDUCATION INC.', L, 50);
   doc.setFont('helvetica', 'normal').setFontSize(9);
   doc.text('686 WILSON AVENUE TORONTO, ONTARIO. M3K 1E1', L, 64);
   doc.text('TEL: 416-551-1818     email: info@belldriver.ca', L, 76);
-  const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
-  doc.setFont('helvetica', 'normal').setFontSize(8).text(date, R, 50, { align: 'right' });
-  const dateW = doc.getTextWidth(date);
-  doc.setFont('helvetica', 'bold').text('DATE:', R - dateW - 4, 50, { align: 'right' });
-  doc.setFont('helvetica', 'bold').setFontSize(14).text('REGISTRATION FORM', 306, 104, { align: 'center' });
+  dateParts([['DATE:', '', 0], ['DD', pad(now.getDate()), 22], ['MM', pad(now.getMonth() + 1), 22], ['YYYY', String(now.getFullYear()), 32]], R - 8, 50, 8, 8);
+  doc.setFont('helvetica', 'bold').setFontSize(14).text('REGISTRATION FORM', L, 104);
+  field('NAME OF HIGH SCHOOL:', d.high_school, 290, 104, R - 290);
 
   // Student section
   let y = 130;
   const step = 21;
-  row(y, ['SCHOOL ATTENDING:', d.high_school]); y += step;
   row(y, ['STUDENT NAME:', d.student_name]); y += step;
   row(y, ['ADDRESS:', d.address, 3], ['APT', d.apt, 1]); y += step;
   row(y, ['CITY:', d.city], ['POSTAL CODE:', d.postal_code]); y += step;
   row(y, ['MAIN INTERSECTION:', d.intersection_1, 1.25], ['&', d.intersection_2, 0.75]); y += step;
   row(y, ['HOME PHONE #', d.phone], ["STUDENT'S CELL #", d.cell]); y += step;
-  row(y, ["DRIVER'S LIC #", d.license_number, 3], ['EXP:', d.license_expiry, 1.4]); y += step;
+  const [ey, em, ed] = (d.license_expiry || '').split('/');
+  const expW = dateParts([['DATE:', '', 0], ['YYYY', ey, 34], ['MM', em, 24], ['DD', ed, 24]], R - 8, y, 8.5, 10);
+  field("DRIVER'S LIC #", d.license_number, L, y, W - expW - 4); y += step;
   row(y, ['STUDENT E-MAIL:', d.email]); y += step;
   row(y, ['HOW DID YOU HEAR ABOUT US?', d.how_heard]); y += step;
   row(y, ['COURSE REQUESTED:', d.course_label]); y += step - 4;
